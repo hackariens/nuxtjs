@@ -59,7 +59,22 @@ tasks:
     cmds:
     - task: default
 
-  nuxtjs:getpull-image:
+  git:hooks:install:
+    desc: "Configure git to use the .githooks directory"
+    silent: true
+    cmds:
+    - git config core.hooksPath .githooks
+    - chmod +x .githooks/*
+    - echo "✅ Git hooks enabled (.githooks)"
+
+  git:hooks:uninstall:
+    desc: "Revert git hooks to default .git/hooks"
+    silent: true
+    cmds:
+    - git config --unset core.hooksPath || true
+    - echo "✅ Git hooks disabled"
+
+  getpull-image:
     desc: "Télécharge les images Docker définies dans le docker-compose.yml"
     silent: true
     cmds:
@@ -67,7 +82,7 @@ tasks:
       vars:
         COMPOSE_FILE: "{{.DOCKERCOMPOSEFILE}}"
 
-  nuxtjs:deploy:
+  deploy:
     desc: "Déploie les stacks Docker définies dans les fichiers docker-compose"
     silent: true
     cmds:
@@ -76,7 +91,7 @@ tasks:
         COMPOSE_FILE: "{{.DOCKERCOMPOSEFILE}}"
         STACK_NAME: "{{.STACK_NAME}}"
 
-  nuxtjs:waiting:
+  waiting:
     desc: "Attend que les services soient opérationnels"
     silent: true
     cmds:
@@ -85,7 +100,7 @@ tasks:
         CONTAINERS: "www"
         STACK_NAME: "{{.STACK_NAME}}"
 
-  nuxtjs:ls:
+  ls:
     desc: "Liste les stacks et services Docker"
     silent: true
     cmds:
@@ -98,7 +113,7 @@ tasks:
     desc: "Crée une nouvelle application nuxtjs dans le dossier apps"
     cmds:
     - rm -rf apps
-    - NUXT_TELEMETRY_DISABLED=1 echo "y" | npx -y create-nuxt-app@latest apps --packageManager npm --language ts --ui none --features none --modules none --gitInit false --ci
+    - NUXT_TELEMETRY_DISABLED=1 npx -y create-nuxt-app@latest apps --template minimal --packageManager npm --no-gitInit --no-install --modules ""
     - |
       # Ajouter la configuration vite.server.allowedHosts dans nuxt.config.ts
       node -e "
@@ -124,21 +139,28 @@ tasks:
       console.log('Configuration mise à jour avec succès');
       "
 
-  nuxtjs:exec:
+  exec:
     desc: "Exécute une commande dans un conteneur en cours d'exécution"
     silent: true
     cmds:
-    - task: nuxtjs:getpull-image
+    - task: getpull-image
     - task: create:apps
-    - task: nuxtjs:deploy
-    - task: nuxtjs:waiting
-    - task: nuxtjs:ls
+    - task: deploy
+    - task: waiting
+    - task: ls
 
-  nuxtjs:bash:
+  shell:
     desc: "Ouvre un shell bash dans le conteneur www"
     silent: true
     cmds:
     - task: docker:stack:shell
       vars:
-        STACK_NAME: "nuxtjs"
+        STACK_NAME: "{{.PROJECT_NAME}}"
         SERVICE_NAME: "www"
+
+  remove:
+    desc: "Remove stack {{.PROJECT_NAME}}"
+    cmds:
+    - task: docker:stack:remove
+      vars:
+        STACK_NAME: "{{.PROJECT_NAME}}"

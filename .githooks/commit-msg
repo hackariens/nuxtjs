@@ -1,0 +1,16 @@
+#!/bin/sh
+# Enforce conventional commit messages.
+msg=$(cat "$1")
+
+# Allow merge commits.
+case "$msg" in
+  Merge\ *) exit 0 ;;
+esac
+
+pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\(.+\))?!?: .+'
+if ! printf '%s\n' "$msg" | grep -Eq "$pattern"; then
+  echo "Commit message does not follow Conventional Commits." >&2
+  echo "Expected: <type>(<scope>): <description>" >&2
+  echo "Types: feat fix docs style refactor perf test build ci chore revert" >&2
+  exit 1
+fi

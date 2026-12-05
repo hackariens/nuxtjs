@@ -1,0 +1,10 @@
+#!/bin/sh
+# Run the project's lint suite before committing.
+set -e
+
+if ! command -v task >/dev/null 2>&1; then
+  echo "task (go-task) is required but not installed" >&2
+  exit 1
+fi
+
+task lint:all

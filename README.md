@@ -49,7 +49,7 @@ task create:apps
 ## Launch
 
 ``` sh
-task nuxtjs:exec
+task exec
 ```
 
 ## Author
