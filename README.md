@@ -1,33 +1,22 @@
-# Welcome to @hackariens/nuxtjs 👋
+# @hackariens/nuxtjs
 
-![Version](https://img.shields.io/badge/version-1.0.0-blue.svg?cacheSeconds=2592000)
-![Documentation](https://img.shields.io/badge/documentation-yes-brightgreen.svg)
-[![Maintenance](https://img.shields.io/badge/Maintained%3F-yes-green.svg)](https://github.com/hackariens/nuxtjs/graphs/commit-activity)
-![Continuous Integration](https://github.com/hackariens/nuxtjs/actions/workflows/ci.yml/badge.svg?branch=develop)
-
-> Templates pour la création d'un nouveau projet nuxtjs
-
-## 🏠 [Homepage](https://github.com/hackariens/nuxtjs#readme)
-
-<!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
-![All Contributors](https://img.shields.io/badge/all_contributors-5-orange.svg?style=flat-square)
-<!-- ALL-CONTRIBUTORS-BADGE:END -->
+Templates for creating a new NuxtJS project.
 
 ## Need
 
 Software:
 
 - [task](https://taskfile.dev/)
-- [nodejs](https://nodejs.org/)
+- [nodejs](https://nodejs.org/) (see `.nvmrc`)
 - [lampy](https://github.com/koromerzhin/lampy)
 
 Config:
 
-docker swarm
+- docker swarm
 
 Hosts:
 
-- nuxtjs.traefik.me
+- `nuxtjs.traefik.me`
 
 ## Download
 
@@ -36,80 +25,104 @@ git clone --recursive git@github.com:hackariens/nuxtjs.git nuxtjs
 cd nuxtjs
 ```
 
-## Environnment
+## Environment
 
-Edit .env with .env.example
+```sh
+cp .env.example .env
+# or: task env:init
+```
 
-## Create apps
+Edit `.env` to adjust `STACK`, `SERVERNAME`, etc.
+
+## Create the app
 
 ```sh
 task create:apps
 ```
 
+Generates `apps/` (gitignored) from the Nuxt minimal template
+(TypeScript) and injects `vite.server.allowedHosts` using `SERVERNAME`.
+The step is non-interactive and skips dependency install; the container
+installs dependencies on launch.
+
 ## Launch
 
-``` sh
+Start the lampy infrastructure first (separate clone):
+
+```sh
+cd lampy && task exec
+```
+
+Then launch this project:
+
+```sh
 task exec
 ```
 
-## Author
+This pulls images, creates the app, deploys the swarm stack, waits for
+the `www` service, and lists services.
 
-👤 **koromerzhin**
+Useful commands:
 
-- Website: [https://www.letoullec.fr](https://www.letoullec.fr)
-- Twitter: [@koromerzhin](https://twitter.com/koromerzhin)
-- Github: [@koromerzhin](https://github.com/koromerzhin)
-- LinkedIn: [@koromerzhin](https://linkedin.com/in/koromerzhin)
+```sh
+task shell      # bash in the www container
+task ls         # list stack services
+task waiting    # wait for containers to be ready
+task remove     # remove the stack
+```
 
-## 🤝 Contributing
+The app is served by Traefik at `https://$SERVERNAME`
+(default `https://nuxtjs.traefik.me`) on port 3000.
 
-Contributions, issues and feature requests are welcome!
-Feel free to check
-[issues page](https://github.com/hackariens/nuxtjs/issues).
-You can also take a look at the
-[contributing guide](https://github.com/hackariens/nuxtjs/blob/develop/CONTRIBUTING.md).
+## Lint
 
-## Show your support
+```sh
+task lint:all
+```
 
-Give a ⭐️ if this project helped you!
+Runs YAML, Markdown, actionlint, and `docker compose config`.
+Single-file checks:
 
-## 📝 License
+```sh
+npx yaml-lint <file>
+npx markdownlint-cli <file>
+actionlint <file>
+docker compose -f <file> config
+```
 
-Copyright © 2019 [koromerzhin](https://github.com/koromerzhin).
+## Tests
 
-This project is
-[MIT](https://github.com/hackariens/nuxtjs/blob/develop/LICENSE) licensed.
+Cypress end-to-end tests visit `https://$SERVERNAME`:
 
-## ✨ Contributors
+```sh
+npx cypress run
+# or: npx cypress open
+```
 
-Thanks goes to these wonderful people
-([emoji key](https://allcontributors.org/docs/en/emoji-key)):
+`cypress.config.js` loads `.env` into Cypress env. CI runs via
+`cypress-io/github-action`.
 
-<!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
-<!-- prettier-ignore-start -->
-<!-- markdownlint-disable -->
-<table>
-  <tbody>
-    <tr>
-      <td align="center" valign="top" width="14.28%"><a href="https://github.com/koromerzhin"><img src="https://avatars0.githubusercontent.com/u/308012?v=4" width="100px;" alt=""/><br /><sub><b>Le TOULLEC Martial</b></sub></a></td>
-      <td align="center" valign="top" width="14.28%"><a href="https://www.mend.io/free-developer-tools/renovate/"><img src="https://avatars.githubusercontent.com/u/25180681?v=4" width="100px;" alt=""/><br /><sub><b>Mend Renovate</b></sub></a></td>
-      <td align="center" valign="top" width="14.28%"><a href="https://github.com/apps/mend-bolt-for-github"><img src="https://avatars.githubusercontent.com/in/16809?v=4" width="100px;" alt=""/><br /><sub><b>mend-bolt-for-github[bot]</b></sub></a></td>
-      <td align="center" valign="top" width="14.28%"><a href="https://github.com/apps/dependabot"><img src="https://avatars.githubusercontent.com/in/29110?v=4" width="100px;" alt=""/><br /><sub><b>dependabot[bot]</b></sub></a></td>
-      <td align="center" valign="top" width="14.28%"><a href="https://github.com/apps/renovate"><img src="https://avatars.githubusercontent.com/in/2740?v=4" width="100px;" alt=""/><br /><sub><b>renovate[bot]</b></sub></a></td>
-    </tr>
-  </tbody>
-</table>
+## Git hooks
 
-<!-- markdownlint-restore -->
-<!-- prettier-ignore-end -->
+```sh
+task git:hooks:install
+```
 
-<!-- ALL-CONTRIBUTORS-LIST:END -->
+Enables `.githooks/` (pre-commit runs `task lint:all`, commit-msg
+enforces Conventional Commits).
 
-This project follows the
-[all-contributors](https://github.com/all-contributors/all-contributors)
-specification. Contributions of any kind welcome!
+## Release
 
----
+```sh
+npm run release
+```
 
-_This README was generated with ❤️ by
-[readme-md-generator](https://github.com/kefranabg/readme-md-generator)_
+Uses `release-it` on the `main` branch and runs `task lint:all` before
+init.
+
+## Notes
+
+- `apps/` is generated and gitignored; never commit uncommitted work
+  there.
+- `taskfiles/` is a git submodule; clone with `--recursive`.
+- Branches: `main`, `develop`.
