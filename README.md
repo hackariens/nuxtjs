@@ -1,5 +1,7 @@
 # @hackariens/nuxtjs
 
+![Version](https://img.shields.io/github/v/tag/hackariens/nuxtjs)
+
 Templates for creating a new NuxtJS project.
 
 ## Need
