@@ -67,7 +67,7 @@ the `www` service, and lists services.
 Useful commands:
 
 ```sh
-task shell      # bash in the www container
+task shell      # shell in the www container
 task ls         # list stack services
 task waiting    # wait for containers to be ready
 task remove     # remove the stack
