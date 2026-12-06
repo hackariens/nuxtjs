@@ -14,100 +14,12 @@ includes:
 
 vars:
   # Variables avec valeurs par défaut depuis .env ou valeurs de fallback
-  PROJECT_NAME: '{{.PROJECT_NAME | default "nuxtjs"}}'
   ENVIRONMENT: '{{.ENVIRONMENT | default "development"}}'
   STACK_NAME: '{{.STACK | default "nuxtjs"}}'
   SERVERNAME: '{{.SERVERNAME | default "nuxtjs.traefik.me"}}'
   DOCKERCOMPOSEFILE: '{{.DOCKERCOMPOSEFILE | default "docker-compose-lampy.yml"}}'
 
 tasks:
-  default:
-    desc: "Affiche l'aide et les tâches disponibles"
-    silent: true
-    cmds:
-    - echo "🛠️  Collection de Taskfiles pour le développement"
-    - echo ""
-    - echo "Tâches globales disponibles :"
-    - task --list
-    - echo ""
-
-  lint:all:
-    desc: "Exécute tous les linters disponibles"
-    cmds:
-    - task: lint:yml
-      vars:
-        IGNORE_DIR: "taskfiles,apps"
-    - task: lint:md
-      vars:
-        IGNORE_DIR: "taskfiles,apps"
-    - task: lint:action
-    - task: lint:docker
-
-  info:
-    desc: "Affiche les informations du projet avec les variables d'environnement"
-    silent: true
-    cmds:
-    - |
-      export PROJECT_VERSION=$(jq -r .version package.json)
-      echo "🛠️  {{.PROJECT_NAME}} v$PROJECT_VERSION - Collection de Taskfiles"
-      echo "Environnement: {{.ENVIRONMENT}}"
-
-  help:
-    desc: "Affiche l'aide détaillée"
-    aliases: [ h ]
-    silent: true
-    cmds:
-    - task: default
-
-  git:hooks:install:
-    desc: "Configure git to use the .githooks directory"
-    silent: true
-    cmds:
-    - git config core.hooksPath .githooks
-    - chmod +x .githooks/*
-    - echo "✅ Git hooks enabled (.githooks)"
-
-  git:hooks:uninstall:
-    desc: "Revert git hooks to default .git/hooks"
-    silent: true
-    cmds:
-    - git config --unset core.hooksPath || true
-    - echo "✅ Git hooks disabled"
-
-  getpull-image:
-    desc: "Télécharge les images Docker définies dans le docker-compose.yml"
-    silent: true
-    cmds:
-    - task: docker:images:pull
-      vars:
-        COMPOSE_FILE: "{{.DOCKERCOMPOSEFILE}}"
-
-  deploy:
-    desc: "Déploie les stacks Docker définies dans les fichiers docker-compose"
-    silent: true
-    cmds:
-    - task: docker:stack:deploy
-      vars:
-        COMPOSE_FILE: "{{.DOCKERCOMPOSEFILE}}"
-        STACK_NAME: "{{.STACK_NAME}}"
-
-  waiting:
-    desc: "Attend que les services soient opérationnels"
-    silent: true
-    cmds:
-    - task: docker:stack:check:containers:ready
-      vars:
-        CONTAINERS: "www"
-        STACK_NAME: "{{.STACK_NAME}}"
-
-  ls:
-    desc: "Liste les stacks et services Docker"
-    silent: true
-    cmds:
-    - task: docker:stack:services
-      vars:
-        STACK_NAME: "{{.STACK_NAME}}"
-
   create:apps:
     silent: true
     desc: "Crée une nouvelle application nuxtjs dans le dossier apps"
@@ -143,6 +55,25 @@ tasks:
         echo "Le dossier apps existe déjà, création ignorée."
       fi
 
+  default:
+    desc: "Affiche l'aide et les tâches disponibles"
+    silent: true
+    cmds:
+    - echo "🛠️  Collection de Taskfiles pour le développement"
+    - echo ""
+    - echo "Tâches globales disponibles :"
+    - task --list
+    - echo ""
+
+  deploy:
+    desc: "Déploie les stacks Docker définies dans les fichiers docker-compose"
+    silent: true
+    cmds:
+    - task: docker:stack:deploy
+      vars:
+        COMPOSE_FILE: "{{.DOCKERCOMPOSEFILE}}"
+        STACK_NAME: "{{.STACK_NAME}}"
+
   exec:
     desc: "Exécute une commande dans un conteneur en cours d'exécution"
     silent: true
@@ -153,18 +84,86 @@ tasks:
     - task: waiting
     - task: ls
 
+  getpull-image:
+    desc: "Télécharge les images Docker définies dans le docker-compose.yml"
+    silent: true
+    cmds:
+    - task: docker:images:pull
+      vars:
+        COMPOSE_FILE: "{{.DOCKERCOMPOSEFILE}}"
+
+  git:hooks:install:
+    desc: "Configure git to use the .githooks directory"
+    silent: true
+    cmds:
+    - git config core.hooksPath .githooks
+    - chmod +x .githooks/*
+    - echo "✅ Git hooks enabled (.githooks)"
+
+  git:hooks:uninstall:
+    desc: "Revert git hooks to default .git/hooks"
+    silent: true
+    cmds:
+    - git config --unset core.hooksPath || true
+    - echo "✅ Git hooks disabled"
+
+  help:
+    desc: "Affiche l'aide détaillée"
+    aliases: [ h ]
+    silent: true
+    cmds:
+    - task: default
+
+  info:
+    desc: "Affiche les informations du projet avec les variables d'environnement"
+    silent: true
+    cmds:
+    - |
+      export PROJECT_VERSION=$(jq -r .version package.json)
+      echo "🛠️  {{.STACK_NAME}} v$PROJECT_VERSION - Collection de Taskfiles"
+      echo "Environnement: {{.ENVIRONMENT}}"
+
+  lint:all:
+    desc: "Exécute tous les linters disponibles"
+    cmds:
+    - task: lint:yml
+      vars:
+        IGNORE_DIR: "taskfiles,apps"
+    - task: lint:md
+      vars:
+        IGNORE_DIR: "taskfiles,apps"
+    - task: lint:action
+    - task: lint:docker
+
+  ls:
+    desc: "Liste les stacks et services Docker"
+    silent: true
+    cmds:
+    - task: docker:stack:services
+      vars:
+        STACK_NAME: "{{.STACK_NAME}}"
+
+  remove:
+    desc: "Remove stack {{.STACK_NAME}}"
+    cmds:
+    - task: docker:stack:remove
+      vars:
+        STACK_NAME: "{{.STACK_NAME}}"
+
   shell:
     desc: "Ouvre un shell bash dans le conteneur www"
     silent: true
     cmds:
     - task: docker:stack:shell
       vars:
-        STACK_NAME: "{{.PROJECT_NAME}}"
+        STACK_NAME: "{{.STACK_NAME}}"
         SERVICE_NAME: "www"
 
-  remove:
-    desc: "Remove stack {{.PROJECT_NAME}}"
+  waiting:
+    desc: "Attend que les services soient opérationnels"
+    silent: true
     cmds:
-    - task: docker:stack:remove
+    - task: docker:stack:check:containers:ready
       vars:
-        STACK_NAME: "{{.PROJECT_NAME}}"
+        CONTAINERS: "www"
+        STACK_NAME: "{{.STACK_NAME}}"
