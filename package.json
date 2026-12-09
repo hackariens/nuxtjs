@@ -20,9 +20,9 @@
     "create-nuxt-app": "6.0.*"
   },
   "devDependencies": {
-    "cypress": "16.1.*",
+    "cypress": "16.5.*",
     "dotenv": "18.0.*",
     "jscpd": "5.4.*",
-    "release-it": "21.1.*"
+    "release-it": "21.2.*"
   }
 }
